@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elimu Yetu Gallery — Kumbukumbu Zangu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Caveat:wght@500;700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #ece2cd;
+    --paper-deep: #e2d5b8;
+    --album-cover: #3c2a1e;
+    --wood: #5c4230;
+    --ink: #2c2117;
+    --ink-soft: #6b5a48;
+    --burgundy: #7c2d3a;
+    --burgundy-soft: #9c4a54;
+    --gold: #b8873b;
+    --gold-soft: #d1a24f;
+    --tape: #e8dcc0;
+    --card-white: #fdfaf3;
+    --shadow: rgba(44, 33, 23, 0.35);
+    --radius: 4px;
+    --display: "Playfair Display", Georgia, "Times New Roman", serif;
+    --hand: "Caveat", "Segoe Script", cursive;
+    --sans: "Karla", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 15% -10%, rgba(255,255,255,0.25) 0%, transparent 45%),
+      radial-gradient(ellipse at 90% 110%, rgba(0,0,0,0.06) 0%, transparent 50%),
+      var(--paper);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--sans);
+    min-height:100vh;
+    position: relative;
+  }
+  /* subtle paper grain */
+  body::before{
+    content:"";
+    position: fixed; inset:0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, transparent 1px, transparent 2px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.012) 0px, transparent 1px, transparent 2px);
+    z-index: 0;
+  }
+  .wrap{ max-width: 1080px; margin: 0 auto; padding: 34px 22px 90px; position: relative; z-index: 1; }
+
+  /* Header — album title page */
+  header{
+    text-align:center;
+    padding-bottom: 26px;
+    margin-bottom: 30px;
+    position: relative;
+  }
+  header::after{
+    content:"";
+    display:block;
+    width: 140px; height: 3px;
+    margin: 18px auto 0;
+    background: var(--gold);
+    position: relative;
+  }
+  header::before{
+    content:"❧";
+    display:block;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .brand-mark{
+    width: 64px; height:64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 60%, #93672a 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--display); font-weight:700; font-size: 24px;
+    color: var(--paper);
+    margin: 0 auto 14px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15), 0 6px 14px rgba(0,0,0,0.2);
+    border: 3px solid var(--card-white);
+  }
+  header h1{
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 2.4rem;
+    margin: 0;
+    color: var(--album-cover);
+    letter-spacing: 0.5px;
+  }
+  header .tagline{
+    display:block;
+    font-family: var(--hand);
+    font-size: 1.35rem;
+    color: var(--burgundy);
+    margin-top: 6px;
+  }
+  .stats{
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    font-style: italic;
+  }
+  .stats b{ color: var(--burgundy); font-style: normal; }
+
+  /* Folder tabs — like album bookmark ribbons */
+  .folder-row{
+    display:flex; align-items:center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 22px;
+    justify-content:center;
+  }
+  .folder-chip{
+    background: var(--card-white);
+    border: 1px solid rgba(44,33,23,0.15);
+    border-top: 3px solid var(--gold);
+    color: var(--ink-soft);
+    padding: 9px 18px 8px;
+    border-radius: 2px 2px 8px 8px;
+    font-size: 0.86rem;
+    font-family: var(--sans);
+    font-weight: 500;
+    cursor:pointer;
+    white-space: nowrap;
+    transition: all .15s ease;
+    display:flex; align-items:center; gap:6px;
+    box-shadow: 0 2px 5px rgba(44,33,23,0.12);
+  }
+  .folder-chip:hover{ transform: translateY(-2px); border-top-color: var(--burgundy); color: var(--ink); }
+  .folder-chip.active{
+    background: var(--burgundy);
+    color: var(--paper);
+    border-top-color: var(--gold-soft);
+    font-weight:700;
+  }
+  .folder-chip .count{ opacity:0.7; font-size:0.8em; }
+  .folder-chip .del-x{ margin-left: 2px; opacity: 0.55; font-size: 0.9em; }
+  .folder-chip .del-x:hover{ opacity: 1; color: var(--burgundy-soft); }
+  .folder-chip.active .del-x:hover{ color: #f0c0c0; }
+  .folder-add-input{
+    background: var(--card-white);
+    border: 1px solid var(--gold);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 2px 2px 8px 8px;
+    font-size: 0.86rem;
+    width: 170px;
+    font-family: var(--sans);
+  }
+  .folder-add-input:focus{ outline:none; }
+
+  /* Toolbar */
+  .toolbar{ display:flex; gap: 12px; flex-wrap: wrap; align-items:center; margin-bottom: 30px; justify-content: center; }
+  .search{
+    flex:1; min-width: 200px; max-width: 340px;
+    background: var(--card-white);
+    border: none;
+    border-bottom: 2px solid var(--gold);
+    border-radius: 0;
+    padding: 10px 6px;
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: var(--sans);
+  }
+  .search:focus{ outline: none; border-bottom-color: var(--burgundy); }
+  .search::placeholder{ color: var(--ink-soft); font-style: italic; }
+
+  button{ font-family: var(--sans); cursor:pointer; border:none; }
+  .btn{
+    background: var(--card-white);
+    border: 1px solid rgba(44,33,23,0.2);
+    color: var(--ink);
+    padding: 10px 20px;
+    border-radius: 3px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    transition: all .15s ease;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(44,33,23,0.1);
+  }
+  .btn:hover{ background: var(--paper-deep); transform: translateY(-1px); }
+  .btn-gold{
+    background: var(--burgundy);
+    color: var(--paper);
+    font-weight: 600;
+    border: 1px solid var(--burgundy);
+  }
+  .btn-gold:hover{ background: #6c2530; }
+  #fileInput{ display:none; }
+
+  /* Empty state */
+  .empty{
+    text-align:center;
+    padding: 80px 30px;
+    color: var(--ink-soft);
+    background: var(--card-white);
+    border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(44,33,23,0.12);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .empty .icon{ font-size: 2.6rem; margin-bottom: 14px; display:block; }
+  .empty h3{ font-family: var(--display); color: var(--album-cover); margin: 0 0 8px; font-size: 1.3rem; }
+  .empty p{ font-family: var(--hand); font-size: 1.15rem; color: var(--burgundy); margin:0; }
+
+  /* Date sections — album page dividers */
+  .date-section{ margin-bottom: 46px; }
+  .date-heading{
+    display:flex; align-items:center; gap: 14px;
+    margin-bottom: 22px;
+    padding: 0 6px;
+  }
+  .date-heading .txt{
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--burgundy);
+    white-space: nowrap;
+  }
+  .date-heading .line{ flex:1; height:1px; background: repeating-linear-gradient(90deg, var(--gold) 0, var(--gold) 5px, transparent 5px, transparent 10px); opacity: 0.7; }
+  .date-heading .n{ color: var(--ink-soft); font-family: var(--sans); font-size: 0.76rem; white-space:nowrap; }
+
+  /* Grid */
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 30px 24px;
+    padding: 6px;
+  }
+
+  /* Polaroid cards */
+  .card{
+    background: var(--card-white);
+    padding: 12px 12px 40px;
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 6px 16px var(--shadow), 0 1px 3px rgba(44,33,23,0.2);
+    transition: transform .2s ease, box-shadow .2s ease, z-index 0s;
+  }
+  .card:nth-child(5n+1){ transform: rotate(-2.2deg); }
+  .card:nth-child(5n+2){ transform: rotate(1.6deg); }
+  .card:nth-child(5n+3){ transform: rotate(-1deg); }
+  .card:nth-child(5n+4){ transform: rotate(2deg); }
+  .card:nth-child(5n+5){ transform: rotate(-1.6deg); }
+  .card:hover{
+    transform: rotate(0deg) translateY(-6px) scale(1.03);
+    box-shadow: 0 16px 30px var(--shadow), 0 2px 5px rgba(44,33,23,0.25);
+    z-index: 5;
+  }
+  .card .tape{
+    position:absolute;
+    top: -10px; left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+    width: 60px; height: 22px;
+    background: linear-gradient(rgba(232,220,192,0.85), rgba(232,220,192,0.7));
+    border: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 2px 3px rgba(0,0,0,0.15);
+  }
+  .card .photo-frame{
+    aspect-ratio: 1/1;
+    overflow:hidden;
+    background: #ddd;
+  }
+  .card img{ width:100%; height:100%; object-fit: cover; display:block; filter: sepia(0.06) contrast(1.02); }
+  .card .cap{
+    position:absolute;
+    bottom: 8px; left: 12px; right: 12px;
+    font-family: var(--hand);
+    font-size: 1.15rem;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+    text-align:center;
+  }
+  .card .meta{
+    position:absolute;
+    bottom: -2px; left: 12px; right:12px;
+    font-size: 0.62rem;
+    color: var(--ink-soft);
+    text-align:center;
+    font-family: var(--sans);
+    display:none;
+  }
+  .card .quick-dl{
+    position:absolute;
+    top: 16px; right: 16px;
+    width: 30px; height:30px;
+    border-radius: 50%;
+    background: rgba(252,250,243,0.9);
+    border: 1px solid rgba(44,33,23,0.2);
+    color: var(--burgundy);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0;
+    transition: opacity .15s ease;
+    font-size: 14px;
+  }
+  .card:hover .quick-dl{ opacity:1; }
+
+  .upload-card{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color: var(--ink-soft);
+    gap: 8px;
+    border: 2px dashed var(--gold);
+    background: rgba(253,250,243,0.5);
+  }
+  .upload-card:hover{ border-color: var(--burgundy); color: var(--burgundy); }
+  .upload-card .plus{ font-size: 2rem; line-height:1; font-family: var(--display); }
+  .upload-card small{ font-size: 0.75rem; text-align:center; padding: 0 6px; font-family: var(--hand); font-size: 1.1rem; }
+
+  /* Lightbox — viewing an album page up close */
+  .lightbox{
+    position: fixed; inset:0;
+    background: rgba(20, 14, 9, 0.88);
+    display:none; align-items:center; justify-content:center;
+    z-index: 100; padding: 24px;
+    backdrop-filter: blur(2px);
+  }
+  .lightbox.active{ display:flex; }
+  .lb-inner{
+    max-width: 640px; width:100%;
+    display:flex; flex-direction:column; align-items:center; gap: 20px;
+    background: var(--card-white);
+    padding: 22px 22px 26px;
+    border-radius: 3px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.5);
+  }
+  .lb-inner img{ max-width:100%; max-height: 54vh; border-radius: 2px; display:block; }
+  .lb-bar{ width:100%; display:flex; justify-content:space-between; align-items:flex-start; gap: 12px; flex-wrap:wrap; }
+  .lb-title{ font-family: var(--hand); font-size: 1.5rem; color: var(--ink); }
+  .lb-title .meta{ display:block; font-size: 0.74rem; color: var(--ink-soft); font-family: var(--sans); margin-top:3px; font-style: normal; }
+  .lb-actions{ display:flex; gap: 10px; align-items:center; flex-wrap: wrap; }
+  .lb-folder-select{
+    background: var(--paper);
+    border: 1px solid rgba(44,33,23,0.25);
+    color: var(--ink);
+    padding: 9px 14px;
+    border-radius: 3px;
+    font-size: 0.82rem;
+    font-family: var(--sans);
+  }
+  .lb-close{
+    position: absolute; top: 22px; right: 26px;
+    width: 40px; height:40px; border-radius: 50%;
+    background: rgba(253,250,243,0.12);
+    color: var(--paper);
+    border: 1px solid rgba(253,250,243,0.3);
+    font-size: 18px;
+  }
+  .lb-close:hover{ background: rgba(253,250,243,0.22); }
+  .lb-nav{
+    position:absolute; top:50%; transform: translateY(-50%);
+    width: 46px; height:46px; border-radius:50%;
+    background: rgba(253,250,243,0.12);
+    border: 1px solid rgba(253,250,243,0.3);
+    color: var(--paper); font-size: 20px;
+  }
+  .lb-nav:hover{ background: rgba(253,250,243,0.22); }
+  .lb-prev{ left: 16px; }
+  .lb-next{ right: 16px; }
+
+  .toast{
+    position: fixed; bottom: 26px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--album-cover);
+    color: var(--paper);
+    padding: 12px 22px; border-radius: 3px;
+    font-size: 0.85rem; opacity:0; pointer-events:none;
+    transition: all .25s ease; z-index: 200;
+    font-family: var(--sans);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+  footer{
+    text-align:center; color: var(--ink-soft); font-size: 0.8rem; margin-top: 70px;
+    font-family: var(--hand); font-size: 1.1rem;
+  }
+
+  @media (max-width: 480px){
+    .grid{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px 16px; }
+    .lb-nav{ display:none; }
+    header h1{ font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand-mark">EY</div>
+    <h1>Elimu Yetu Gallery</h1>
+    <span class="tagline">Kumbukumbu zetu, zilizohifadhiwa kwa upendo</span>
+    <div class="stats"><b id="countNum">0</b> picha kwenye albamu</div>
+  </header>
+
+  <div class="folder-row" id="folderRow"></div>
+
+  <div class="toolbar">
+    <input type="text" class="search" id="searchBox" placeholder="Tafuta kumbukumbu kwa jina...">
+    <button class="btn" id="downloadAllBtn">⬇ Pakua Zote</button>
+    <button class="btn btn-gold" id="uploadBtnTop">＋ Ongeza Picha</button>
+  </div>
+
+  <div id="galleryArea"></div>
+
+  <input type="file" id="fileInput" accept="image/*" multiple>
+
+  <footer>~ kila picha ni ukurasa wa hadithi yako ~</footer>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev">‹</button>
+  <button class="lb-nav lb-next" id="lbNext">›</button>
+  <div class="lb-inner">
+    <img id="lbImage" src="" alt="">
+    <div class="lb-bar">
+      <div class="lb-title">
+        <span id="lbName"></span>
+        <span class="meta" id="lbMeta"></span>
+      </div>
+      <div class="lb-actions">
+        <select class="lb-folder-select" id="lbFolderSelect"></select>
+        <button class="btn" id="lbDelete">🗑 Futa</button>
+        <button class="btn btn-gold" id="lbDownload">⬇ Pakua</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const DB_NAME = "elimu_yetu_gallery_db";
+  const PHOTO_STORE = "photos";
+  const FOLDER_STORE = "folders";
+  const UNASSIGNED = "__zote__";
+  let db;
+
+  function openDB(){
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = (e) => {
+        const _db = e.target.result;
+        if(!_db.objectStoreNames.contains(PHOTO_STORE)){
+          const s = _db.createObjectStore(PHOTO_STORE, { keyPath: "id" });
+          s.createIndex("createdAt", "createdAt");
+        }
+        if(!_db.objectStoreNames.contains(FOLDER_STORE)){
+          _db.createObjectStore(FOLDER_STORE, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = (e) => reject(e);
+    });
+  }
+
+  function store(name, mode){ return db.transaction(name, mode).objectStore(name); }
+  function dbAdd(name, obj){ return new Promise((res, rej) => { const r = store(name,"readwrite").add(obj); r.onsuccess=()=>res(); r.onerror=(e)=>rej(e); }); }
+  function dbPut(name, obj){ return new Promise((res, rej) => { const r = store(name,"readwrite").put(obj); r.onsuccess=()=>res(); r.onerror=(e)=>rej(e); }); }
+  function dbDelete(name, id){ return new Promise((res, rej) => { const r = store(name,"readwrite").delete(id); r.onsuccess=()=>res(); r.onerror=(e)=>rej(e); }); }
+  function dbGetAll(name){ return new Promise((res, rej) => { const r = store(name,"readonly").getAll(); r.onsuccess=(e)=>res(e.target.result||[]); r.onerror=(e)=>rej(e); }); }
+
+  let photos = [];
+  let folders = [];
+  let activeFolder = "ALL";
+  let filtered = [];
+  let currentIndex = -1;
+
+  const galleryArea = document.getElementById("galleryArea");
+  const fileInput = document.getElementById("fileInput");
+  const searchBox = document.getElementById("searchBox");
+  const countNum = document.getElementById("countNum");
+  const toast = document.getElementById("toast");
+  const folderRow = document.getElementById("folderRow");
+
+  const lightbox = document.getElementById("lightbox");
+  const lbImage = document.getElementById("lbImage");
+  const lbName = document.getElementById("lbName");
+  const lbMeta = document.getElementById("lbMeta");
+  const lbClose = document.getElementById("lbClose");
+  const lbPrev = document.getElementById("lbPrev");
+  const lbNext = document.getElementById("lbNext");
+  const lbDownload = document.getElementById("lbDownload");
+  const lbDelete = document.getElementById("lbDelete");
+  const lbFolderSelect = document.getElementById("lbFolderSelect");
+
+  document.getElementById("uploadBtnTop").addEventListener("click", () => fileInput.click());
+  document.getElementById("downloadAllBtn").addEventListener("click", downloadAll);
+  fileInput.addEventListener("change", handleFiles);
+  searchBox.addEventListener("input", () => render());
+
+  lbClose.addEventListener("click", closeLightbox);
+  lbPrev.addEventListener("click", () => navigateLightbox(-1));
+  lbNext.addEventListener("click", () => navigateLightbox(1));
+  lbDownload.addEventListener("click", () => { const p = filtered[currentIndex]; if(p) triggerDownload(p); });
+  lbDelete.addEventListener("click", async () => {
+    const p = filtered[currentIndex];
+    if(!p) return;
+    if(!confirm(`Una uhakika unataka kufuta "${p.name}"?`)) return;
+    await dbDelete(PHOTO_STORE, p.id);
+    photos = photos.filter(x => x.id !== p.id);
+    closeLightbox();
+    render();
+    showToast("Kumbukumbu imefutwa");
+  });
+  lbFolderSelect.addEventListener("change", async () => {
+    const p = filtered[currentIndex];
+    if(!p) return;
+    const newFolderId = lbFolderSelect.value === UNASSIGNED ? null : lbFolderSelect.value;
+    p.folderId = newFolderId;
+    await dbPut(PHOTO_STORE, p);
+    render();
+    showToast("Imehamishwa folda");
+  });
+  lightbox.addEventListener("click", (e) => { if(e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", (e) => {
+    if(!lightbox.classList.contains("active")) return;
+    if(e.key === "Escape") closeLightbox();
+    if(e.key === "ArrowLeft") navigateLightbox(-1);
+    if(e.key === "ArrowRight") navigateLightbox(1);
+  });
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+  function formatSize(bytes){
+    if(bytes < 1024) return bytes + " B";
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KB";
+    return (bytes/1024/1024).toFixed(2) + " MB";
+  }
+  function dayKey(ts){ const d = new Date(ts); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); }
+  function formatDateHeading(ts){
+    const d = new Date(ts);
+    const today = new Date();
+    const yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
+    if(dayKey(ts) === dayKey(today.getTime())) return "Leo";
+    if(dayKey(ts) === dayKey(yesterday.getTime())) return "Jana";
+    return d.toLocaleDateString("sw-TZ", { day: "2-digit", month: "long", year: "numeric" });
+  }
+  function formatDateShort(ts){
+    const d = new Date(ts);
+    return d.toLocaleDateString("sw-TZ", { day: "2-digit", month: "short", year: "numeric" });
+  }
+  function readFileAsDataURL(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+  function triggerDownload(photo){
+    const a = document.createElement("a");
+    a.href = photo.dataUrl;
+    a.download = photo.name || ("picha-" + photo.id);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  async function downloadAll(){
+    if(filtered.length === 0){ showToast("Hakuna picha za kupakua"); return; }
+    showToast("Inapakua picha " + filtered.length + "...");
+    for(const p of filtered){ triggerDownload(p); await new Promise(r => setTimeout(r, 220)); }
+  }
+  function escapeHtml(str){ const div = document.createElement("div"); div.textContent = str; return div.innerHTML; }
+  function folderName(id){
+    if(!id) return "Bila Folda";
+    const f = folders.find(x => x.id === id);
+    return f ? f.name : "Bila Folda";
+  }
+
+  function renderFolderRow(){
+    const allCount = photos.length;
+    let html = `<div class="folder-chip ${activeFolder === "ALL" ? "active" : ""}" data-folder="ALL">Zote <span class="count">${allCount}</span></div>`;
+    folders.forEach(f => {
+      const count = photos.filter(p => p.folderId === f.id).length;
+      html += `<div class="folder-chip ${activeFolder === f.id ? "active" : ""}" data-folder="${f.id}">
+        ${escapeHtml(f.name)} <span class="count">${count}</span>
+        <span class="del-x" data-del-folder="${f.id}" title="Futa folda">✕</span>
+      </div>`;
+    });
+    const unassignedCount = photos.filter(p => !p.folderId).length;
+    html += `<div class="folder-chip ${activeFolder === UNASSIGNED ? "active" : ""}" data-folder="${UNASSIGNED}">Bila Folda <span class="count">${unassignedCount}</span></div>`;
+    html += `<div id="folderAddWrap"><div class="folder-chip" id="addFolderBtn">＋ Folda Mpya</div></div>`;
+    folderRow.innerHTML = html;
+
+    folderRow.querySelectorAll("[data-folder]").forEach(chip => {
+      chip.addEventListener("click", (e) => {
+        if(e.target.closest("[data-del-folder]")) return;
+        activeFolder = chip.dataset.folder;
+        render();
+      });
+    });
+    folderRow.querySelectorAll("[data-del-folder]").forEach(x => {
+      x.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const fid = x.dataset.delFolder;
+        const f = folders.find(fl => fl.id === fid);
+        if(!confirm(`Futa folda "${f ? f.name : ""}"? Picha zake zitahamia "Bila Folda".`)) return;
+        const affected = photos.filter(p => p.folderId === fid);
+        for(const p of affected){ p.folderId = null; await dbPut(PHOTO_STORE, p); }
+        await dbDelete(FOLDER_STORE, fid);
+        folders = folders.filter(fl => fl.id !== fid);
+        if(activeFolder === fid) activeFolder = "ALL";
+        render();
+        showToast("Folda imefutwa");
+      });
+    });
+    const addBtn = document.getElementById("addFolderBtn");
+    addBtn.addEventListener("click", () => {
+      const wrap = document.getElementById("folderAddWrap");
+      wrap.innerHTML = `<input type="text" class="folder-add-input" id="newFolderInput" placeholder="Jina la folda..." maxlength="40">`;
+      const input = document.getElementById("newFolderInput");
+      input.focus();
+      const commit = async () => {
+        const name = input.value.trim();
+        if(name){
+          const folder = { id: "f_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), name, createdAt: Date.now() };
+          await dbAdd(FOLDER_STORE, folder);
+          folders.push(folder);
+          activeFolder = folder.id;
+        }
+        render();
+      };
+      input.addEventListener("keydown", (e) => { if(e.key === "Enter") commit(); if(e.key === "Escape") render(); });
+      input.addEventListener("blur", () => setTimeout(commit, 120));
+    });
+  }
+
+  function populateLbFolderSelect(currentFolderId){
+    let html = `<option value="${UNASSIGNED}">Bila Folda</option>`;
+    folders.forEach(f => { html += `<option value="${f.id}">${escapeHtml(f.name)}</option>`; });
+    lbFolderSelect.innerHTML = html;
+    lbFolderSelect.value = currentFolderId || UNASSIGNED;
+  }
+
+  async function handleFiles(e){
+    const files = Array.from(e.target.files || []);
+    if(files.length === 0) return;
+    const targetFolderId = (activeFolder !== "ALL" && activeFolder !== UNASSIGNED) ? activeFolder : null;
+    let added = 0;
+    for(const file of files){
+      if(!file.type.startsWith("image/")) continue;
+      try{
+        const dataUrl = await readFileAsDataURL(file);
+        const photo = {
+          id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+          name: file.name, size: file.size, type: file.type, dataUrl,
+          folderId: targetFolderId, createdAt: Date.now()
+        };
+        await dbAdd(PHOTO_STORE, photo);
+        photos.unshift(photo);
+        added++;
+      }catch(err){ console.error("Imeshindikana kupakia:", file.name, err); }
+    }
+    fileInput.value = "";
+    render();
+    if(added > 0) showToast(added === 1 ? "Picha 1 imeongezwa" : `Picha ${added} zimeongezwa`);
+  }
+
+  ["dragover", "dragenter"].forEach(evt => { galleryArea.addEventListener(evt, (e) => { e.preventDefault(); }); });
+  galleryArea.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const files = e.dataTransfer.files;
+    if(files && files.length) handleFiles({ target: { files, value: "" } });
+  });
+
+  function getFolderFiltered(){
+    if(activeFolder === "ALL") return photos.slice();
+    if(activeFolder === UNASSIGNED) return photos.filter(p => !p.folderId);
+    return photos.filter(p => p.folderId === activeFolder);
+  }
+
+  function render(){
+    renderFolderRow();
+    const q = searchBox.value.trim().toLowerCase();
+    let base = getFolderFiltered();
+    filtered = q ? base.filter(p => p.name.toLowerCase().includes(q)) : base;
+    countNum.textContent = photos.length;
+
+    if(photos.length === 0){
+      galleryArea.innerHTML = `
+        <div class="empty">
+          <span class="icon">🖼️</span>
+          <h3>Bado hakuna kumbukumbu</h3>
+          <p>Bofya "Ongeza Picha" hapo juu ili kuanza albamu yako</p>
+        </div>`;
+      return;
+    }
+    if(filtered.length === 0){
+      galleryArea.innerHTML = `
+        <div class="empty">
+          <span class="icon">🔍</span>
+          <h3>Hakuna picha zilizopatikana</h3>
+          <p>Jaribu jina lingine, au fungua ukurasa mwingine</p>
+        </div>`;
+      return;
+    }
+
+    const groups = new Map();
+    filtered.forEach(p => {
+      const key = dayKey(p.createdAt);
+      if(!groups.has(key)) groups.set(key, { ts: p.createdAt, heading: formatDateHeading(p.createdAt), items: [] });
+      groups.get(key).items.push(p);
+    });
+    const orderedGroups = Array.from(groups.values()).sort((a,b) => b.ts - a.ts);
+
+    let html = "";
+    orderedGroups.forEach((group, gi) => {
+      const cardsHtml = group.items.map(p => {
+        const idx = filtered.indexOf(p);
+        return `
+        <div class="card" data-idx="${idx}">
+          <div class="tape"></div>
+          <div class="photo-frame"><img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" loading="lazy"></div>
+          <button class="quick-dl" data-download="${idx}" title="Pakua">⬇</button>
+          <div class="cap">${escapeHtml(p.name.replace(/\.[^/.]+$/, ""))}</div>
+        </div>`;
+      }).join("");
+
+      const uploadTile = gi === 0 ? `
+        <div class="card upload-card" id="uploadCardTile">
+          <div class="plus">＋</div>
+          <small>ongeza picha</small>
+        </div>` : "";
+
+      html += `
+        <div class="date-section">
+          <div class="date-heading"><span class="txt">${group.heading}</span><span class="line"></span><span class="n">${group.items.length} picha</span></div>
+          <div class="grid">${uploadTile}${cardsHtml}</div>
+        </div>`;
+    });
+
+    galleryArea.innerHTML = html;
+
+    const uploadTile = document.getElementById("uploadCardTile");
+    if(uploadTile) uploadTile.addEventListener("click", () => fileInput.click());
+
+    galleryArea.querySelectorAll(".card[data-idx]").forEach(card => {
+      card.addEventListener("click", (e) => {
+        if(e.target.closest("[data-download]")) return;
+        openLightbox(parseInt(card.dataset.idx, 10));
+      });
+    });
+    galleryArea.querySelectorAll("[data-download]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.download, 10);
+        triggerDownload(filtered[idx]);
+        showToast("Inapakua picha...");
+      });
+    });
+  }
+
+  function openLightbox(idx){
+    currentIndex = idx;
+    const p = filtered[idx];
+    if(!p) return;
+    lbImage.src = p.dataUrl;
+    lbName.textContent = p.name.replace(/\.[^/.]+$/, "");
+    lbMeta.textContent = `${formatDateShort(p.createdAt)} · ${formatSize(p.size)} · ${folderName(p.folderId)}`;
+    populateLbFolderSelect(p.folderId);
+    lightbox.classList.add("active");
+  }
+  function closeLightbox(){ lightbox.classList.remove("active"); currentIndex = -1; }
+  function navigateLightbox(dir){
+    if(filtered.length === 0) return;
+    currentIndex = (currentIndex + dir + filtered.length) % filtered.length;
+    openLightbox(currentIndex);
+  }
+
+  async function init(){
+    try{
+      db = await openDB();
+      const [allPhotos, allFolders] = await Promise.all([dbGetAll(PHOTO_STORE), dbGetAll(FOLDER_STORE)]);
+      photos = allPhotos.sort((a, b) => b.createdAt - a.createdAt);
+      folders = allFolders.sort((a, b) => a.createdAt - b.createdAt);
+    }catch(err){
+      console.error("IndexedDB haikufunguka:", err);
+      showToast("Hitilafu: kivinjari chako hakiungi mkono uhifadhi wa ndani");
+    }
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
